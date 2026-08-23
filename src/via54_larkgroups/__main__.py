@@ -1,5 +1,8 @@
 """Main CLI entry point for feishu-vault.
 
+[CN] feishu-vault 命令行主入口。支持 OAuth 鉴权配置、聊天历史同步与归档、本地 Markdown 导出及增量检索。
+[EN] Main CLI entry point for feishu-vault. Supports OAuth configuration, chat history synchronization, Markdown exporting, and incremental searching.
+
 Usage:
   feishu-vault config --app-id ... --app-secret ...    # save OAuth app credentials
   feishu-vault login                                    # OAuth browser flow
@@ -17,7 +20,7 @@ import os
 import sys
 import time
 
-# Ensure the package is importable when run as script
+# 确保包路径可导入 (Ensure the package is importable when run as script)
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(_HERE))
 
