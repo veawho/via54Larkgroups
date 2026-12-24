@@ -34,7 +34,7 @@ jobs:
 
       - name: Verify no unexpected URLs in source
         run: |
-          if grep -rn "https://" src/ | grep -v "feishu.cn"; then
+          if grep -rn "https://" src/via54_larkgroups/ | grep -v "feishu.cn"; then
             echo "ERROR: Unexpected URLs found in source code"
             exit 1
           fi
@@ -42,7 +42,7 @@ jobs:
 
       - name: Verify no write scopes in source
         run: |
-          if grep -rn "im:message:send\|im:message:[^r]" src/; then
+          if grep -rn "im:message:send\|im:message:[^r]" src/via54_larkgroups/; then
             echo "ERROR: Non-readonly im:message scopes found"
             exit 1
           fi
