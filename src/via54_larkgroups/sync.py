@@ -8,6 +8,7 @@ Local DB schema:
   attachments(message_id, file_key, file_name, file_size, sha256, local_path,
               downloaded)
 """
+
 import datetime
 import hashlib
 import json
@@ -15,8 +16,7 @@ import sqlite3
 import time
 
 from . import config
-from .api_client import FeishuClient, FeishuAPIError
-
+from .api_client import FeishuAPIError, FeishuClient
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS chats (
@@ -68,8 +68,7 @@ def _should_stop() -> bool:
     return config.SYNC_STOP_FILE.exists()
 
 
-def sync_today(token: dict, include_attachments: bool = False,
-               progress=None) -> dict:
+def sync_today(token: dict, include_attachments: bool = False, progress=None) -> dict:
     """Sync messages created in the last 24h.
 
     Returns stats dict: {messages_fetched, chats_scanned, errors, bytes_text}
@@ -79,7 +78,7 @@ def sync_today(token: dict, include_attachments: bool = False,
     client = FeishuClient(token["access_token"])
 
     # Compute time window: last 24h, end inclusive
-    now = datetime.datetime.now(datetime.timezone.utc)
+    now = datetime.datetime.now(datetime.UTC)
     start = now - datetime.timedelta(hours=24)
     start_ts = str(int(start.timestamp()))
     end_ts = str(int(now.timestamp()))
@@ -111,7 +110,7 @@ def sync_today(token: dict, include_attachments: bool = False,
         cur.execute(
             "INSERT OR REPLACE INTO chats(chat_id, chat_type, name, last_synced_at) "
             "VALUES (?, ?, ?, ?)",
-            (chat_id, chat_type, chat_name, datetime.datetime.now(datetime.timezone.utc).isoformat()),
+            (chat_id, chat_type, chat_name, datetime.datetime.now(datetime.UTC).isoformat()),
         )
 
         # List messages in window
@@ -120,8 +119,12 @@ def sync_today(token: dict, include_attachments: bool = False,
             if _should_stop():
                 break
             try:
-                query = {"chat_id": chat_id, "page_size": 50,
-                         "start_time": start_ts, "end_time": end_ts}
+                query = {
+                    "chat_id": chat_id,
+                    "page_size": 50,
+                    "start_time": start_ts,
+                    "end_time": end_ts,
+                }
                 if page_token:
                     query["page_token"] = page_token
                 msg_data = client._request("GET", "/im/v1/messages", query=query)
@@ -134,13 +137,19 @@ def sync_today(token: dict, include_attachments: bool = False,
                 # msg has fields: message_id, chat_id, chat_type, sender_id, msg_type,
                 # body.content (JSON-encoded text), create_time, etc.
                 msg_id = msg.get("message_id")
-                sender_id = msg.get("sender_id", {}).get("id") if isinstance(msg.get("sender_id"), dict) else msg.get("sender_id")
+                sender_id = (
+                    msg.get("sender_id", {}).get("id")
+                    if isinstance(msg.get("sender_id"), dict)
+                    else msg.get("sender_id")
+                )
                 sender_name = msg.get("sender_name") or ""
                 msg_type = msg.get("msg_type", "")
                 body = msg.get("body", {})
                 content_raw = body.get("content", "{}")
                 try:
-                    content_obj = json.loads(content_raw) if isinstance(content_raw, str) else content_raw
+                    content_obj = (
+                        json.loads(content_raw) if isinstance(content_raw, str) else content_raw
+                    )
                 except json.JSONDecodeError:
                     content_obj = {"text": content_raw}
                 text = content_obj.get("text", "") or ""
@@ -148,22 +157,36 @@ def sync_today(token: dict, include_attachments: bool = False,
                 # create_time is ms timestamp
                 if create_time and create_time.isdigit():
                     create_iso = datetime.datetime.fromtimestamp(
-                        int(create_time) / 1000, tz=datetime.timezone.utc
+                        int(create_time) / 1000, tz=datetime.UTC
                     ).isoformat()
                 else:
                     create_iso = create_time
 
-                has_attachment = 1 if msg_type in ("file", "image", "audio", "media", "sticker") else 0
-                attachment_json = json.dumps(content_obj, ensure_ascii=False) if has_attachment else None
+                has_attachment = (
+                    1 if msg_type in ("file", "image", "audio", "media", "sticker") else 0
+                )
+                attachment_json = (
+                    json.dumps(content_obj, ensure_ascii=False) if has_attachment else None
+                )
 
                 cur.execute(
                     "INSERT OR REPLACE INTO messages"
                     "(message_id, chat_id, chat_type, sender_id, sender_name, msg_type, "
                     " text, created_at, fetched_at, has_attachment, attachment_json) "
                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    (msg_id, chat_id, chat_type, sender_id, sender_name, msg_type,
-                     text, create_iso, datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                     has_attachment, attachment_json),
+                    (
+                        msg_id,
+                        chat_id,
+                        chat_type,
+                        sender_id,
+                        sender_name,
+                        msg_type,
+                        text,
+                        create_iso,
+                        datetime.datetime.now(datetime.UTC).isoformat(),
+                        has_attachment,
+                        attachment_json,
+                    ),
                 )
                 stats["messages_fetched"] += 1
                 stats["bytes_text"] += len(text.encode("utf-8"))
@@ -181,12 +204,14 @@ def sync_today(token: dict, include_attachments: bool = False,
     conn.commit()
     conn.close()
 
-    config.write_audit("sync_complete",
-                       messages=stats["messages_fetched"],
-                       chats=stats["chats_scanned"],
-                       bytes_text=stats["bytes_text"],
-                       errors=stats["errors"],
-                       include_attachments=include_attachments)
+    config.write_audit(
+        "sync_complete",
+        messages=stats["messages_fetched"],
+        chats=stats["chats_scanned"],
+        bytes_text=stats["bytes_text"],
+        errors=stats["errors"],
+        include_attachments=include_attachments,
+    )
     return stats
 
 
@@ -199,8 +224,13 @@ def _download_attachment(client, cur, message_id, content_obj, msg_type):
 
     # Get download URL
     try:
-        type_map = {"image": "image", "file": "file", "audio": "audio",
-                    "video": "video", "media": "file"}
+        type_map = {
+            "image": "image",
+            "file": "file",
+            "audio": "audio",
+            "video": "video",
+            "media": "file",
+        }
         type_ = type_map.get(msg_type, "file")
         url_data = client.get_message_resource(message_id, file_key, type_=type_)
     except FeishuAPIError as e:
@@ -219,9 +249,13 @@ def _download_attachment(client, cur, message_id, content_obj, msg_type):
 
     try:
         import urllib.request
-        req = urllib.request.Request(download_url, headers={
-            "Authorization": "Bearer " + client.token,
-        })
+
+        req = urllib.request.Request(
+            download_url,
+            headers={
+                "Authorization": "Bearer " + client.token,
+            },
+        )
         with urllib.request.urlopen(req, timeout=config.HTTP_TIMEOUT) as resp:
             body = resp.read()
         target_path.write_bytes(body)

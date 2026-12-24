@@ -2,7 +2,7 @@
 
 Verify DB schema, stop signal handling, attachment metadata (no network).
 """
-import json
+
 import sqlite3
 import sys
 import time
@@ -13,7 +13,7 @@ import pytest
 _ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(_ROOT / "src"))
 
-from via54_larkgroups import sync, config
+from via54_larkgroups import config, sync  # noqa: E402
 
 
 @pytest.fixture
@@ -32,9 +32,10 @@ class TestDBSchema:
     def test_init_creates_tables(self, tmp_vault):
         sync.init_db()
         conn = sqlite3.connect(str(config.VAULT_DB))
-        tables = [r[0] for r in conn.execute(
-            "SELECT name FROM sqlite_master WHERE type='table'"
-        ).fetchall()]
+        tables = [
+            r[0]
+            for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+        ]
         conn.close()
         assert "messages" in tables
         assert "chats" in tables

@@ -2,6 +2,7 @@
 
 Verify command parsing, subcommand dispatch, top-level flags.
 """
+
 import sys
 from pathlib import Path
 
@@ -10,7 +11,7 @@ import pytest
 _ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(_ROOT / "src"))
 
-from via54_larkgroups.__main__ import main
+from via54_larkgroups.__main__ import main  # noqa: E402
 
 
 class TestCLIParsing:
@@ -21,6 +22,7 @@ class TestCLIParsing:
 
     def test_enable_auto_sync_top_level(self, tmp_path, monkeypatch, capsys):
         from via54_larkgroups import config
+
         monkeypatch.setattr(config, "DATA_ROOT", tmp_path / "v")
         monkeypatch.setattr(config, "AUTO_SYNC_FLAG", config.DATA_ROOT / "auto_sync.enabled")
         monkeypatch.setattr(config, "AUDIT_LOG", config.DATA_ROOT / "audit.log")
@@ -32,6 +34,7 @@ class TestCLIParsing:
 
     def test_status_runs_without_token(self, tmp_path, monkeypatch, capsys):
         from via54_larkgroups import config
+
         monkeypatch.setattr(config, "DATA_ROOT", tmp_path / "v")
         monkeypatch.setattr(config, "AUTO_SYNC_FLAG", config.DATA_ROOT / "auto_sync.enabled")
         monkeypatch.setattr(config, "TOKEN_FILE", config.DATA_ROOT / "token.json")
@@ -46,6 +49,7 @@ class TestCLIParsing:
 
     def test_sync_without_token_errors(self, tmp_path, monkeypatch, capsys):
         from via54_larkgroups import config
+
         monkeypatch.setattr(config, "DATA_ROOT", tmp_path / "v")
         monkeypatch.setattr(config, "TOKEN_FILE", config.DATA_ROOT / "token.json")
         monkeypatch.setattr(config, "CONFIG_FILE", config.DATA_ROOT / "config.json")

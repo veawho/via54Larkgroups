@@ -2,18 +2,19 @@
 
 Mock-based tests for HTTP error handling, no real network.
 """
+
 import json
 import sys
-from pathlib import Path
-from unittest.mock import patch, MagicMock
 import urllib.error
+from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 import pytest
 
 _ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(_ROOT / "src"))
 
-from via54_larkgroups.api_client import FeishuClient, FeishuAPIError
+from via54_larkgroups.api_client import FeishuAPIError, FeishuClient  # noqa: E402
 
 
 class TestFeishuAPIError:
@@ -55,12 +56,10 @@ class TestFeishuClient:
         """HTTP 4xx/5xx raises HTTPError → we convert to FeishuAPIError."""
         client = FeishuClient("fake_token")
         mock_resp = MagicMock()
-        mock_resp.read.return_value = json.dumps({
-            "code": 401, "msg": "Unauthorized"
-        }).encode("utf-8")
-        http_err = urllib.error.HTTPError(
-            "http://test", 401, "Unauthorized", {}, mock_resp
+        mock_resp.read.return_value = json.dumps({"code": 401, "msg": "Unauthorized"}).encode(
+            "utf-8"
         )
+        http_err = urllib.error.HTTPError("http://test", 401, "Unauthorized", {}, mock_resp)
         with patch("urllib.request.urlopen", side_effect=http_err):
             with pytest.raises(FeishuAPIError) as exc:
                 client._request("GET", "/test")
@@ -75,9 +74,9 @@ class TestFeishuClient:
             captured["url"] = req.full_url
             captured["headers"] = dict(req.headers)
             resp = MagicMock()
-            resp.read.return_value = json.dumps({
-                "code": 0, "msg": "ok", "data": {}
-            }).encode("utf-8")
+            resp.read.return_value = json.dumps({"code": 0, "msg": "ok", "data": {}}).encode(
+                "utf-8"
+            )
             resp.__enter__ = MagicMock(return_value=resp)
             resp.__exit__ = MagicMock(return_value=False)
             return resp

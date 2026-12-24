@@ -2,19 +2,16 @@
 
 Verify constants are NOT silently weakened, paths are sane, audit log works.
 """
-import os
-import sys
-import json
-import tempfile
-from pathlib import Path
 
-import pytest
+import json
+import sys
+from pathlib import Path
 
 # Add src to path
 _ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(_ROOT / "src"))
 
-from via54_larkgroups import config
+from via54_larkgroups import config  # noqa: E402
 
 
 class TestOAuthScopeAllowlist:

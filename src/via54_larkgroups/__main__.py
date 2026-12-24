@@ -14,6 +14,7 @@ Usage:
   feishu-vault stop                                     # stop background sync (5s)
   feishu-vault logout                                   # clear token
 """
+
 import argparse
 import json
 import os
@@ -24,7 +25,8 @@ import time
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(_HERE))
 
-from via54_larkgroups import config, oauth, sync, archive as archive_mod
+from via54_larkgroups import archive as archive_mod  # noqa: E402
+from via54_larkgroups import config, oauth, sync  # noqa: E402
 
 
 def cmd_config(args):
@@ -32,7 +34,7 @@ def cmd_config(args):
     cfg = {}
     if config.CONFIG_FILE.exists():
         try:
-            with open(config.CONFIG_FILE, "r", encoding="utf-8") as f:
+            with open(config.CONFIG_FILE, encoding="utf-8") as f:
                 cfg = json.load(f)
         except json.JSONDecodeError:
             cfg = {}
@@ -55,16 +57,18 @@ def cmd_login(args):
     if not config.CONFIG_FILE.exists():
         print("[feishu-vault] Run `feishu-vault config --app-id ... --app-secret ...` first")
         return 2
-    with open(config.CONFIG_FILE, "r", encoding="utf-8") as f:
+    with open(config.CONFIG_FILE, encoding="utf-8") as f:
         cfg = json.load(f)
     try:
         token = oauth.login(cfg["app_id"], cfg["app_secret"])
     except Exception as e:
         print("[feishu-vault] Login failed: " + str(e))
         return 1
-    print("[feishu-vault] Login OK. Token expires at " +
-          time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(token["expires_at"])) +
-          " (24h max).")
+    print(
+        "[feishu-vault] Login OK. Token expires at "
+        + time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(token["expires_at"]))
+        + " (24h max)."
+    )
     return 0
 
 
@@ -72,12 +76,19 @@ def cmd_status(args):
     config.ensure_dirs()
     print("=== feishu-vault status ===")
     print("Data root: " + str(config.DATA_ROOT))
-    print("Config file: " + ("present" if config.CONFIG_FILE.exists() else "MISSING (run `config`)"))
+    print(
+        "Config file: " + ("present" if config.CONFIG_FILE.exists() else "MISSING (run `config`)")
+    )
     token = oauth.load_token()
     if token:
         remaining = token["expires_at"] - int(time.time())
-        print("Token: present, expires in " + str(remaining // 3600) + "h " +
-              str((remaining % 3600) // 60) + "m")
+        print(
+            "Token: present, expires in "
+            + str(remaining // 3600)
+            + "h "
+            + str((remaining % 3600) // 60)
+            + "m"
+        )
         print("Scopes: " + token.get("scope", "<unset>"))
     else:
         print("Token: NONE (run `login` or token expired)")
@@ -87,13 +98,21 @@ def cmd_status(args):
         print("Auto-sync: OFF (default)")
     if config.VAULT_DB.exists():
         import sqlite3
+
         c = sqlite3.connect(str(config.VAULT_DB))
         msg_count = c.execute("SELECT COUNT(*) FROM messages").fetchone()[0]
         chat_count = c.execute("SELECT COUNT(*) FROM chats").fetchone()[0]
         att_count = c.execute("SELECT COUNT(*) FROM attachments").fetchone()[0]
         c.close()
-        print("DB: " + str(msg_count) + " messages, " + str(chat_count) +
-              " chats, " + str(att_count) + " attachments")
+        print(
+            "DB: "
+            + str(msg_count)
+            + " messages, "
+            + str(chat_count)
+            + " chats, "
+            + str(att_count)
+            + " attachments"
+        )
     else:
         print("DB: not initialized (run `sync` first)")
     return 0
@@ -107,7 +126,9 @@ def cmd_sync(args):
     include_att = bool(args.include_attachments)
     if include_att:
         print("[feishu-vault] WARNING: --include-attachments will DOWNLOAD files to disk.")
-        print("[feishu-vault] This includes images, audio, video, documents. Press Ctrl-C in 5s to abort.")
+        print(
+            "[feishu-vault] This includes images, audio, video, documents. Press Ctrl-C in 5s to abort."
+        )
         try:
             time.sleep(5)
         except KeyboardInterrupt:
@@ -127,11 +148,17 @@ def cmd_archive(args):
     target = None
     if args.date:
         import datetime
+
         target = datetime.date.fromisoformat(args.date)
     result = archive_mod.archive_day(target_date=target)
     print("[feishu-vault] Wrote " + result["md_path"])
-    print("[feishu-vault]   " + str(result["messages"]) + " messages, " +
-          str(result["chats"]) + " chats")
+    print(
+        "[feishu-vault]   "
+        + str(result["messages"])
+        + " messages, "
+        + str(result["chats"])
+        + " chats"
+    )
     return 0
 
 
@@ -157,8 +184,11 @@ def cmd_search(args):
 def cmd_enable_auto_sync(args):
     config.ensure_dirs()
     config.AUTO_SYNC_FLAG.touch()
-    print("[feishu-vault] Auto-sync ENABLED. Touch " + str(config.AUTO_SYNC_FLAG) +
-          " to check; remove it to disable.")
+    print(
+        "[feishu-vault] Auto-sync ENABLED. Touch "
+        + str(config.AUTO_SYNC_FLAG)
+        + " to check; remove it to disable."
+    )
     config.write_audit("auto_sync_enabled")
     return 0
 
@@ -197,8 +227,11 @@ def main(argv=None):
     p_status.set_defaults(func=cmd_status)
 
     p_sync = sub.add_parser("sync", help="pull last 24h of messages")
-    p_sync.add_argument("--include-attachments", action="store_true",
-                        help="DOWNLOAD attachment files (default: metadata only)")
+    p_sync.add_argument(
+        "--include-attachments",
+        action="store_true",
+        help="DOWNLOAD attachment files (default: metadata only)",
+    )
     p_sync.set_defaults(func=cmd_sync)
 
     p_arch = sub.add_parser("archive", help="export to markdown")

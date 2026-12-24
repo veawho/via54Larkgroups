@@ -2,6 +2,9 @@
 
 All values are constants. The user_access_token expiry is hardcoded to 24h.
 """
+
+import datetime
+import json
 import os
 from pathlib import Path
 
@@ -19,9 +22,8 @@ ARCHIVE_DIR = DATA_ROOT / "archive"
 AUDIT_LOG = DATA_ROOT / "audit.log"
 
 # === Feishu Open API endpoints ===
-_FEISHU_HOST = "open.feishu.cn"
-FEISHU_API_BASE = "https://" + _FEISHU_HOST + "/open-apis"
-FEISHU_AUTH_BASE = "https://passport." + _FEISHU_HOST + "/oauth2/authen/v2/index"
+FEISHU_API_BASE = "https://open.feishu.cn/open-apis"
+FEISHU_AUTH_BASE = "https://passport.feishu.cn/oauth2/authen/v2/index"
 
 # === OAuth scope (HARDCODE: minimum, read-only) ===
 # These are the ONLY scopes the tool will ever request.
@@ -46,19 +48,20 @@ HTTP_TIMEOUT = 30
 SYNC_STOP_FILE = DATA_ROOT / "sync.stop"  # touch this file to signal stop
 AUTO_SYNC_FLAG = DATA_ROOT / "auto_sync.enabled"
 
+
 # === Ensure dirs ===
 def ensure_dirs():
     DATA_ROOT.mkdir(parents=True, exist_ok=True)
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
 
+
 # === Audit log helpers ===
-import json
-import datetime
+
 
 def write_audit(action: str, **fields):
     """Append an audit entry. Format: ISO timestamp + JSON fields."""
     ensure_dirs()
-    ts = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    ts = datetime.datetime.now(datetime.UTC).isoformat()
     entry = {"ts": ts, "action": action, **fields}
     with open(AUDIT_LOG, "a", encoding="utf-8") as f:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")

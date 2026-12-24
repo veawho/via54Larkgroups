@@ -5,9 +5,9 @@ Format:
   - Each message: timestamp + sender + msg_type + text
   - Attachment reference: file path (relative to vault root)
 """
+
 import datetime
 import json
-import os
 import sqlite3
 
 from . import config
@@ -21,8 +21,9 @@ def archive_day(target_date: datetime.date = None, tz_offset_hours: int = 8) -> 
         tz_offset_hours: user's UTC offset for day boundary, default +8 (CST)
     """
     if target_date is None:
-        target_date = (datetime.datetime.now(datetime.timezone.utc) +
-                       datetime.timedelta(hours=tz_offset_hours)).date()
+        target_date = (
+            datetime.datetime.now(datetime.UTC) + datetime.timedelta(hours=tz_offset_hours)
+        ).date()
 
     init_db_or_open()
     conn = sqlite3.connect(str(config.VAULT_DB))
@@ -30,12 +31,13 @@ def archive_day(target_date: datetime.date = None, tz_offset_hours: int = 8) -> 
 
     # Compute UTC time range for target_date in local tz
     local_start = datetime.datetime.combine(
-        target_date, datetime.time.min,
-        tzinfo=datetime.timezone(datetime.timedelta(hours=tz_offset_hours))
+        target_date,
+        datetime.time.min,
+        tzinfo=datetime.timezone(datetime.timedelta(hours=tz_offset_hours)),
     )
     local_end = local_start + datetime.timedelta(days=1)
-    utc_start = local_start.astimezone(datetime.timezone.utc).isoformat()
-    utc_end = local_end.astimezone(datetime.timezone.utc).isoformat()
+    utc_start = local_start.astimezone(datetime.UTC).isoformat()
+    utc_end = local_end.astimezone(datetime.UTC).isoformat()
 
     # Pull messages
     cur.execute(
@@ -72,7 +74,9 @@ def archive_day(target_date: datetime.date = None, tz_offset_hours: int = 8) -> 
             # Format timestamp
             try:
                 dt = datetime.datetime.fromisoformat(created_at.replace("Z", "+00:00"))
-                local_dt = dt.astimezone(datetime.timezone(datetime.timedelta(hours=tz_offset_hours)))
+                local_dt = dt.astimezone(
+                    datetime.timezone(datetime.timedelta(hours=tz_offset_hours))
+                )
                 ts_str = local_dt.strftime("%H:%M:%S")
             except (ValueError, AttributeError):
                 ts_str = created_at or "?"
@@ -91,11 +95,13 @@ def archive_day(target_date: datetime.date = None, tz_offset_hours: int = 8) -> 
 
     md_path.write_text("\n".join(lines), encoding="utf-8")
 
-    config.write_audit("archive_complete",
-                       date=target_date.isoformat(),
-                       messages=len(rows),
-                       chats=len(by_chat),
-                       md_path=str(md_path))
+    config.write_audit(
+        "archive_complete",
+        date=target_date.isoformat(),
+        messages=len(rows),
+        chats=len(by_chat),
+        md_path=str(md_path),
+    )
     return {"md_path": str(md_path), "messages": len(rows), "chats": len(by_chat)}
 
 
@@ -103,4 +109,5 @@ def init_db_or_open():
     """Make sure DB exists; if not, lazy-init."""
     if not config.VAULT_DB.exists():
         from . import sync as _sync
+
         _sync.init_db()

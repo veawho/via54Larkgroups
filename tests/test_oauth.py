@@ -2,18 +2,16 @@
 
 Critical security paths: PKCE generation, scope validation, TTL forcing.
 """
+
 import json
 import sys
 import time
 from pathlib import Path
-from unittest.mock import patch, MagicMock
-
-import pytest
 
 _ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(_ROOT / "src"))
 
-from via54_larkgroups import oauth, config
+from via54_larkgroups import config, oauth  # noqa: E402
 
 
 class TestPKCEPair:
@@ -25,11 +23,14 @@ class TestPKCEPair:
     def test_challenge_is_base64url_sha256(self):
         import base64
         import hashlib
+
         verifier, challenge = oauth._gen_pkce_pair()
         # Verify challenge = base64url(sha256(verifier)) without padding
-        expected = base64.urlsafe_b64encode(
-            hashlib.sha256(verifier.encode("ascii")).digest()
-        ).rstrip(b"=").decode("ascii")
+        expected = (
+            base64.urlsafe_b64encode(hashlib.sha256(verifier.encode("ascii")).digest())
+            .rstrip(b"=")
+            .decode("ascii")
+        )
         assert challenge == expected
 
 

@@ -11,6 +11,7 @@ Browser-based OAuth user flow:
 
 NEVER asks for offline_access scope. NEVER persists refresh_token beyond 24h.
 """
+
 import http.server
 import json
 import secrets
@@ -19,10 +20,8 @@ import time
 import urllib.parse
 import urllib.request
 import webbrowser
-from typing import Optional
 
 from . import config
-
 
 AUTHORIZE_URL = config.FEISHU_AUTH_BASE
 TOKEN_URL = config.FEISHU_API_BASE + "/authen/v2/oauth/token"
@@ -30,16 +29,18 @@ TOKEN_URL = config.FEISHU_API_BASE + "/authen/v2/oauth/token"
 
 def _gen_pkce_pair():
     verifier = secrets.token_urlsafe(64)
-    import hashlib
     import base64
-    challenge = base64.urlsafe_b64encode(
-        hashlib.sha256(verifier.encode("ascii")).digest()
-    ).rstrip(b"=").decode("ascii")
+    import hashlib
+
+    challenge = (
+        base64.urlsafe_b64encode(hashlib.sha256(verifier.encode("ascii")).digest())
+        .rstrip(b"=")
+        .decode("ascii")
+    )
     return verifier, challenge
 
 
-def login(app_id: str, app_secret: str, open_browser: bool = True,
-          redirect_port: int = 0) -> dict:
+def login(app_id: str, app_secret: str, open_browser: bool = True, redirect_port: int = 0) -> dict:
     """Run the OAuth user flow. Returns the token dict on success.
 
     Args:
@@ -53,6 +54,7 @@ def login(app_id: str, app_secret: str, open_browser: bool = True,
     # Pick a free port
     if redirect_port == 0:
         import socket
+
         s = socket.socket()
         s.bind(("127.0.0.1", 0))
         redirect_port = s.getsockname()[1]
@@ -78,8 +80,7 @@ def login(app_id: str, app_secret: str, open_browser: bool = True,
                     self.send_header("Content-Type", "text/html; charset=utf-8")
                     self.end_headers()
                     self.wfile.write(
-                        b"<h2>feishu-vault: login successful</h2>"
-                        b"<p>You can close this tab now.</p>"
+                        b"<h2>feishu-vault: login successful</h2><p>You can close this tab now.</p>"
                     )
                 else:
                     received["error"] = qs.get("error", ["unknown"])[0]
@@ -100,14 +101,20 @@ def login(app_id: str, app_secret: str, open_browser: bool = True,
 
     # Build authorize URL
     scope_str = " ".join(config.ALLOWED_SCOPES)
-    auth_url = AUTHORIZE_URL + "?" + urllib.parse.urlencode({
-        "app_id": app_id,
-        "redirect_uri": redirect_uri,
-        "scope": scope_str,
-        "state": state,
-        "code_challenge": challenge,
-        "code_challenge_method": "S256",
-    })
+    auth_url = (
+        AUTHORIZE_URL
+        + "?"
+        + urllib.parse.urlencode(
+            {
+                "app_id": app_id,
+                "redirect_uri": redirect_uri,
+                "scope": scope_str,
+                "state": state,
+                "code_challenge": challenge,
+                "code_challenge_method": "S256",
+            }
+        )
+    )
 
     print("[feishu-vault] Opening browser for Feishu login...")
     print("[feishu-vault] If browser does not open, visit:")
@@ -128,14 +135,16 @@ def login(app_id: str, app_secret: str, open_browser: bool = True,
         raise RuntimeError("OAuth timed out (no callback received in 5 min)")
 
     # Exchange code for token
-    token_body = urllib.parse.urlencode({
-        "grant_type": "authorization_code",
-        "client_id": app_id,
-        "client_secret": app_secret,
-        "code": received["code"],
-        "redirect_uri": redirect_uri,
-        "code_verifier": verifier,
-    }).encode("utf-8")
+    token_body = urllib.parse.urlencode(
+        {
+            "grant_type": "authorization_code",
+            "client_id": app_id,
+            "client_secret": app_secret,
+            "code": received["code"],
+            "redirect_uri": redirect_uri,
+            "code_verifier": verifier,
+        }
+    ).encode("utf-8")
 
     req = urllib.request.Request(
         TOKEN_URL,
@@ -151,9 +160,7 @@ def login(app_id: str, app_secret: str, open_browser: bool = True,
     returned_scopes = set(returned_scope.split())
     extra = returned_scopes - config.SCOPE_ALLOWLIST
     if extra:
-        raise RuntimeError(
-            "Refusing token: server granted non-allowlisted scopes: " + str(extra)
-        )
+        raise RuntimeError("Refusing token: server granted non-allowlisted scopes: " + str(extra))
 
     # Force 24h cap
     now = int(time.time())
@@ -168,16 +175,18 @@ def login(app_id: str, app_secret: str, open_browser: bool = True,
     with open(config.TOKEN_FILE, "w", encoding="utf-8") as f:
         json.dump(token_data, f, indent=2, ensure_ascii=False)
 
-    config.write_audit("oauth_login", scopes=list(returned_scopes), expires_at=token_data["expires_at"])
+    config.write_audit(
+        "oauth_login", scopes=list(returned_scopes), expires_at=token_data["expires_at"]
+    )
     return token_data
 
 
-def load_token() -> Optional[dict]:
+def load_token() -> dict | None:
     """Load saved token. Returns None if expired or missing."""
     if not config.TOKEN_FILE.exists():
         return None
     try:
-        with open(config.TOKEN_FILE, "r", encoding="utf-8") as f:
+        with open(config.TOKEN_FILE, encoding="utf-8") as f:
             token = json.load(f)
         expires_at = token.get("expires_at", 0)
         if int(time.time()) >= expires_at:

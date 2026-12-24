@@ -2,9 +2,10 @@
 
 Used by sync.py and oauth.py. Never logs or sends tokens to anywhere except Feishu API.
 """
+
 import json
-import urllib.request
 import urllib.error
+import urllib.request
 
 from . import config
 
@@ -25,6 +26,7 @@ class FeishuClient:
         url = config.FEISHU_API_BASE + path
         if query:
             from urllib.parse import urlencode
+
             url += "?" + urlencode(query)
         data = None
         headers = {
@@ -56,8 +58,9 @@ class FeishuClient:
         """List all chats user is in (DMs + groups)."""
         return self._request("GET", "/im/v1/chats", query={"page_size": page_size})
 
-    def list_messages(self, chat_id: str, start_time: str = None, end_time: str = None,
-                      page_size: int = 50) -> dict:
+    def list_messages(
+        self, chat_id: str, start_time: str = None, end_time: str = None, page_size: int = 50
+    ) -> dict:
         """List messages in a chat. Times are ISO 8601 strings."""
         query = {"chat_id": chat_id, "page_size": page_size}
         if start_time:
