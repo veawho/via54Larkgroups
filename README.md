@@ -1,14 +1,13 @@
 <!-- via54Lab-brand-header:start -->
 <div align="center">
-  <img src="./assets/via54-icon-128.png" width="84" height="84" alt="via54Larkgroups icon" />
-  <br />
+  <img src="./assets/via54-icon-128.png?v=62" alt="via54Larkgroups" width="64" height="64" />
+  <br/>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/via54lab-lockup-horizontal-dark.svg" />
-    <img src="./assets/via54lab-lockup-horizontal.svg" height="34" alt="via54Lab · Scalable Automation Lab" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/via54lab-mark-dark.svg?v=71" />
+    <img src="./assets/via54lab-mark.svg?v=71" alt="54" height="36" />
   </picture>
-  <p><sub>Part of the <b>via54Lab · Scalable Automation Lab</b> Ecosystem · <a href="https://github.com/veawho">Explore All Tools</a></sub></p>
+  <p><strong>via54Larkgroups</strong></p>
 </div>
-
 <!-- via54Lab-brand-header:end -->
 
 # via54Larkgroups
@@ -221,3 +220,15 @@ Built as a personal data-ownership project. OAuth flow modeled on the [Feishu Op
 ## Status
 
 Beta. Tested on Windows 11 + Python 3.11.15. Linux/macOS should work (uses only stdlib + a free local port for OAuth callback).
+
+<!-- via54Lab-brand-footer:start -->
+<br/>
+---
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/via54lab-lockup-horizontal-dark.svg?v=71" />
+    <img src="./assets/via54lab-lockup-horizontal.svg?v=71" alt="via54Lab · Scalable Automation Lab" height="30" />
+  </picture>
+  <p><sub><a href="https://via54.net/index/">via54Lab · Scalable Automation Lab</a> · Brand Protocol v7.1 (D4)</sub></p>
+</div>
+<!-- via54Lab-brand-footer:end -->
