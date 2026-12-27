@@ -7,7 +7,7 @@ name = "via54-larkgroups"
 version = "0.2.0"
 description = "Local-only Feishu (Lark) chat archive tool — pull daily chats, export to Markdown + raw files. No data leaves your machine."
 readme = "README.md"
-license = {file = "LICENSE"}
+license = { text = "LicenseRef-via54Lab-SAL-Copyleft-NoClaudeCode-1.0" }
 requires-python = ">=3.11"
 authors = [
     {name = "via54"}

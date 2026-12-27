@@ -27,7 +27,7 @@
 >
 > _This document is in Chinese. For English, click above._
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
-[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![License](https://img.shields.io/badge/license-via54Lab_No--Claude--Code-crimson)](LICENSE)
 [![Stdlib](https://img.shields.io/badge/dependencies-stdlib--only-brightgreen)](requirements.txt)
 [![Status](https://img.shields.io/badge/status-beta-yellow)](CHANGELOG.md)
 
@@ -242,3 +242,9 @@ Beta. Tested on Windows 11 + Python 3.11.15. Linux/macOS should work (uses only 
   <p><sub><a href="https://via54.net/index/">via54Lab · Scalable Automation Lab</a> · Brand Protocol v7.1 (D4)</sub></p>
 </div>
 <!-- via54Lab-brand-footer:end -->
+
+<!-- via54-license-policy -->
+## License / 许可协议
+
+- **License**: `LicenseRef-via54Lab-SAL-Copyleft-NoClaudeCode-1.0` — **via54Lab 源码可用传染协议 v1.0（禁止 Claude Code / Anthropic）**（详见 [LICENSE](./LICENSE) 与 [NOTICE](./NOTICE)）
+- **Explicit Exclusion**: 本仓库明文禁止 **Anthropic, PBC**、**Claude Code**（CLI / IDE / Cloud / SDK）及任何 Anthropic 爬虫/模型（`ClaudeBot` / `Claude-SearchBot` / `Claude-Web` / `Claude-User` / `anthropic-ai`）读取、索引、修改、提交或用于训练；违者授权立即自动终止。
