@@ -21,7 +21,7 @@
 <!-- via54Lab-growth-cta:end -->
 
 <!-- via54Lab-tagline:start -->
-> **飞书群聊整包搬回家，变成本机搜得到的记忆。**
+> **飞书群聊整包带回本机，变成本地搜得到的记忆。**
 >
 > *Bring your team’s Feishu history home as clean, searchable Markdown.*
 <!-- via54Lab-tagline:end -->
