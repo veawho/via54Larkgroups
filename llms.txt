@@ -1,0 +1,32 @@
+# via54Larkgroups
+
+> 把飞书群聊整包带回本机：每天拉取群消息，导出成可全文检索的本地 Markdown，数据一步都不出本机。
+
+Requires Python 3.11+；核心依赖为标准库。
+
+## 核心文档
+- [README.md](README.md)：中文说明与完整 Quick Start
+- [README_EN.md](README_EN.md)：English version
+- [docs/setup_zh.md](docs/setup_zh.md)：飞书应用创建与授权分步指南（含截图）
+- [docs/architecture.md](docs/architecture.md)：架构说明
+- [docs/README.md](docs/README.md)：文档索引
+- [index.md](index.md)：文档站首页
+- [CHANGELOG.md](CHANGELOG.md)：版本变更
+- [CONTRIBUTING.md](CONTRIBUTING.md)：贡献指南
+- [SECURITY.md](SECURITY.md)：安全策略
+- [REFERENCES.md](REFERENCES.md)：参考与引用
+- [CITATION.cff](CITATION.cff)：引用信息
+
+## 关键文件路径
+- `src/`：主要实现
+- `scripts/`：运维与发布脚本
+- `skills/`：随附 Agent Skill
+- `integrations/`：外部系统集成
+- `examples/`：示例
+- `tests/`：测试
+- `assets/`：图片与展示资源
+- `pyproject.toml` / `requirements.txt` / `requirements-dev.txt`：打包与依赖
+- `_config.yml`：文档站配置
+
+## 命令速查
+`feishu-vault config` · `login` · `logout` · `status` · `sync` · `archive` · `search` · `--enable-auto-sync` · `stop`

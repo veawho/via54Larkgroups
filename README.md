@@ -1,3 +1,25 @@
+<!-- via54-gh-hero:start -->
+# via54Larkgroups
+
+> 把飞书群聊整包带回本机——每天拉取群消息，导出成可全文检索的本地 Markdown，数据一步都不出你的机器。
+
+**核心能力**
+
+- 本地闭环：OAuth 只申请 3 个只读 scope，token 存本机、24 小时过期，聊天内容不流向任何第三方
+- 增量同步 + 附件可选：`sync` 默认只取元数据（文本/发送者/时间/文件名），加 `--include-attachments` 才把图片视频文档落盘，并给 5 秒倒计时可中止
+- 归档即可搜：按天写成 `archive/<date>/<date>.md`，`search --keyword` 直接检索历史群聊
+- 后台同步可控：`--enable-auto-sync` 开启每日自动同步，`stop` 5 秒内全部停止
+
+**快速开始**
+
+```bash
+pip install -e . && feishu-vault config --app-id "cli_xxx" --app-secret "yyy"   # 需先建飞书应用，见 docs/setup_zh.md
+feishu-vault login && feishu-vault sync && feishu-vault archive
+```
+
+文档索引：[llms.txt](./llms.txt) · 完整说明见下方原有章节。
+<!-- via54-gh-hero:end -->
+
 <!-- via54Lab-brand-header:start -->
 <div align="center">
   <img src="./assets/via54-icon-128.png?v=70" alt="via54Larkgroups" width="64" height="64" />
@@ -26,7 +48,6 @@
 > *Bring your team’s Feishu history home as clean, searchable Markdown.*
 <!-- via54Lab-tagline:end -->
 
-# via54Larkgroups
 
 
 > **🌐 Language**: [🇨🇳 中文](#) (current) | [🇺🇸 English](./README_EN.md)
