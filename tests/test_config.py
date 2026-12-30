@@ -56,6 +56,14 @@ class TestPaths:
         assert "/tmp/" not in str(config.DATA_ROOT)
         assert "C:\\Windows\\" not in str(config.DATA_ROOT)
 
+    def test_default_hermes_home_cross_platform(self, monkeypatch):
+        monkeypatch.delenv("HERMES_HOME", raising=False)
+        monkeypatch.setattr(config.sys, "platform", "darwin")
+        assert "Library" in config._default_hermes_home()
+        monkeypatch.setattr(config.sys, "platform", "linux")
+        monkeypatch.setenv("XDG_DATA_HOME", "/opt/xdg")
+        assert config._default_hermes_home().endswith("hermes")
+
 
 class TestEnsureDirs:
     def test_creates_dirs(self, tmp_path, monkeypatch):

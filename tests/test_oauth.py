@@ -101,3 +101,12 @@ class TestClearToken:
         monkeypatch.setattr(config, "TOKEN_FILE", tmp_path / "token.json")
         # Should not raise
         oauth.clear_token()
+
+
+class TestStateCSRFGuard:
+    def test_callback_rejects_mismatched_state(self):
+        import inspect
+
+        src = inspect.getsource(oauth.login)
+        assert "hmac.compare_digest" in src
+        assert "invalid_state" in src

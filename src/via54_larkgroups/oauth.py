@@ -12,6 +12,7 @@ Browser-based OAuth user flow:
 NEVER asks for offline_access scope. NEVER persists refresh_token beyond 24h.
 """
 
+import hmac
 import http.server
 import json
 import secrets
@@ -74,6 +75,14 @@ def login(app_id: str, app_secret: str, open_browser: bool = True, redirect_port
             parsed = urllib.parse.urlparse(self.path)
             qs = urllib.parse.parse_qs(parsed.query)
             if parsed.path == "/callback":
+                cb_state = qs.get("state", [""])[0]
+                if not cb_state or not hmac.compare_digest(cb_state, state):
+                    received["error"] = "invalid_state"
+                    self.send_response(400)
+                    self.end_headers()
+                    self.wfile.write(b"login failed: invalid state")
+                    event.set()
+                    return
                 if "code" in qs:
                     received["code"] = qs["code"][0]
                     self.send_response(200)

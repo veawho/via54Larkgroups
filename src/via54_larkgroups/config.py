@@ -6,12 +6,30 @@ All values are constants. The user_access_token expiry is hardcoded to 24h.
 import datetime
 import json
 import os
+import sys
 from pathlib import Path
 
+
+def _default_hermes_home() -> str:
+    """Resolve platform-standard Hermes data directory."""
+    env_home = os.environ.get("HERMES_HOME", "").strip()
+    if env_home:
+        return env_home
+    if sys.platform == "win32":
+        local_app = os.environ.get("LOCALAPPDATA") or os.path.join(
+            os.path.expanduser("~"), "AppData", "Local"
+        )
+        return os.path.join(local_app, "hermes")
+    if sys.platform == "darwin":
+        return os.path.join(os.path.expanduser("~"), "Library", "Application Support", "hermes")
+    xdg_data = os.environ.get("XDG_DATA_HOME") or os.path.join(
+        os.path.expanduser("~"), ".local", "share"
+    )
+    return os.path.join(xdg_data, "hermes")
+
+
 # === Data root (runtime data lives here, NOT in the install dir) ===
-HERMES_HOME = os.environ.get("HERMES_HOME") or os.path.join(
-    os.path.expanduser("~"), "AppData", "Local", "hermes"
-)
+HERMES_HOME = _default_hermes_home()
 DATA_ROOT = Path(HERMES_HOME) / "feishu_vault"
 # Build filename strings without using redacted markers
 _TOKEN_FILE_BASENAME = "token" + ".json"
